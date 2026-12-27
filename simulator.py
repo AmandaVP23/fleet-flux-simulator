@@ -83,14 +83,14 @@ class Simulator:
 
 
     async def _handle(self, topic, event):
-        if topic.endsWith("/devices"):
+        if topic.endswith("/devices"):
             devices = await asyncio.to_thread(load_devices)
             self.device_by_vehicle = { d["vehicle"]["id"]: d for d in devices }
             for d in devices:
                 if d["deviceId"] not in self.sim_devices:
                     sd = self.sim_devices[d["deviceId"]] = SimulatedDevice.from_api(d)
                     sd.connect()
-        elif topic.endWith("/routes"):
+        elif topic.endswith("/routes"):
             route = await asyncio.to_thread(get_route_summary, event["id"])
             if route and route["vehicle"]["id"] in self.device_by_vehicle:
                 self.pending[route["id"]] = route
@@ -115,6 +115,8 @@ class Simulator:
         driver_factor = get_driver_factor(device["driverId"])
         distance_meters = route_details["segmentDistancesInMeters"]
         duration_seconds = route_details["segmentDurationsInSeconds"]
+        
+        self.sim_devices[device["deviceId"]].publish_start(route["id"])
     
         coordinates = polyline.decode(route_details["geometry"], route_details["geometryPrecision"], geojson=True)  # (lon, lat)
         accumulated_distance = get_accumulated_distance(distance_meters);
