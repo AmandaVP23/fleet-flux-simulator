@@ -38,6 +38,14 @@ class SimulatedDevice:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.client.publish(self.events_topic, json.dumps(payload), qos=1)
+        
+    def publish_completion(self, routeId):
+            payload = {
+                "eventType": "ROUTE_COMPLETED",
+                "routeId": routeId,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+            self.client.publish(self.events_topic, json.dumps(payload), qos=1)
 
     def publish_position(self, lat, lon, speed):
         payload = {

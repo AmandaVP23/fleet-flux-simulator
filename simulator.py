@@ -148,6 +148,7 @@ class Simulator:
 
             if locate_result is None:
                 # todo finish and send destination point
+                self.sim_devices[device["deviceId"]].publish_completion(route["id"])
                 return
 
             current_position_index = locate_result[0]
